@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jogo da Vida de Conway, por Pierre Victor</title>
+  <meta name="description" content="O autômato celular de Conway rodando no navegador.">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
+  <style>
+    :root { --royal:#0a3a9e; --deep:#05205e; --sky:#e3ebfb; --line:#c7d3ee; --ink:#000; --muted:#3d4660; --paper:#fff; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:"Archivo",system-ui,sans-serif; color:var(--ink); background:var(--paper); line-height:1.6; }
+    a { color:var(--royal); }
+    :focus-visible { outline:3px solid #7fa6ff; outline-offset:3px; }
+    .bar { background:var(--royal); color:var(--paper); }
+    .bar .in { max-width:72rem; margin:0 auto; padding:1rem clamp(1.25rem,4vw,3rem); display:flex; justify-content:space-between; gap:1rem; }
+    .bar a { color:var(--paper); text-decoration:none; font-weight:800; font-stretch:125%; }
+    .bar a:hover { text-decoration:underline; }
+    main { max-width:72rem; margin:0 auto; padding:clamp(2rem,5vw,3.5rem) clamp(1.25rem,4vw,3rem); }
+    h1 { font-stretch:125%; font-weight:900; font-size:clamp(2.2rem,6vw,4rem); line-height:1; margin:0 0 1rem; letter-spacing:-.02em; }
+    .lede { max-width:42rem; margin:0 0 2rem; color:var(--muted); font-size:1.1rem; }
+    .controls { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin-bottom:1rem; }
+    button, select { font:inherit; font-size:.95rem; padding:.5rem 1.1rem; border-radius:999px; border:1.5px solid var(--royal); background:var(--paper); color:var(--royal); cursor:pointer; }
+    button.primary { background:var(--royal); color:var(--paper); min-width:7rem; }
+    button:hover { background:var(--sky); } button.primary:hover { background:var(--deep); }
+    label { display:flex; align-items:center; gap:.5rem; color:var(--muted); font-size:.95rem; }
+    .stat { margin-left:auto; color:var(--muted); font-variant-numeric:tabular-nums; }
+    canvas { display:block; width:100%; height:auto; background:var(--deep); border-radius:6px; cursor:crosshair; touch-action:none; }
+    .hint { color:var(--muted); font-size:.9rem; margin:.6rem 0 2.5rem; }
+    .rules { display:grid; grid-template-columns:repeat(auto-fit,minmax(15rem,1fr)); gap:1.5rem 2.5rem; border-top:1px solid var(--line); padding-top:2rem; }
+    .rules h2 { font-stretch:125%; font-size:1.4rem; margin:0 0 .5rem; }
+    .rules p, .rules ul { margin:0; } .rules ul { padding-left:1.1rem; }
+    @media (max-width:620px){ .stat{ margin-left:0; width:100%; } }
+  </style>
+</head>
+<body>
+  <header class="bar"><div class="in">
+    <a href="/">Pierre Victor</a>
+    <a href="https://github.com/pierresousa/GameOfLife">Código</a>
+  </div></header>
+
+  <main>
+    <h1>Jogo da Vida de Conway</h1>
+    <p class="lede">O autômato celular que John Conway criou em 1970. Escrevi a primeira versão em C++ para terminal em 2019; esta roda no navegador com os mesmos padrões daquele repositório. Escolha um padrão, aperte Iniciar ou desenhe suas próprias células.</p>
+
+    <div class="controls">
+      <button class="primary" id="play" type="button">Iniciar</button>
+      <button id="step" type="button">Avançar 1 geração</button>
+      <button id="random" type="button">Aleatório</button>
+      <button id="clear" type="button">Limpar</button>
+      <label>Padrão <select id="pattern"></select></label>
+      <label>Velocidade <input id="speed" type="range" min="1" max="30" value="10"></label>
+      <span class="stat" id="stat" aria-live="polite">Geração 0</span>
+    </div>
+
+    <canvas id="board" width="960" height="528" aria-label="Tabuleiro do Jogo da Vida. Clique ou arraste para ligar e desligar células."></canvas>
+    <p class="hint">Clique ou arraste no tabuleiro para ligar e desligar células. As bordas se conectam: o que sai de um lado volta pelo outro.</p>
+
+    <section class="rules">
+      <div>
+        <h2>As regras</h2>
+        <ul>
+          <li>Célula viva com menos de dois vizinhos vivos morre de solidão.</li>
+          <li>Célula viva com mais de três vizinhos vivos morre de superpopulação.</li>
+          <li>Célula morta com exatamente três vizinhos vivos nasce.</li>
+          <li>Célula viva com dois ou três vizinhos continua viva.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Uma geração por vez</h2>
+        <p>Todos os nascimentos e mortes acontecem ao mesmo tempo. O programa calcula a próxima geração inteira numa grade nova e só então troca uma pela outra, igual à versão em C++.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="patterns.js"></script>
+  <script>
+  (function () {
+    const COLS = 80, ROWS = 44, OFFSET = 11; // padrões originais têm 80x22; centralizo na vertical
+    const canvas = document.getElementById("board");
+    const ctx = canvas.getContext("2d");
+    const cw = canvas.width / COLS, ch = canvas.height / ROWS;
+    let grid = new Uint8Array(COLS * ROWS);
+    let gen = 0, running = false, timer = null;
+
+    const $ = (id) => document.getElementById(id);
+    const stat = $("stat"), play = $("play"), speed = $("speed"), sel = $("pattern");
+
+    function draw() {
+      ctx.fillStyle = "#05205e"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "rgba(255,255,255,.06)"; ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = 0; x <= COLS; x++) { ctx.moveTo(x * cw, 0); ctx.lineTo(x * cw, canvas.height); }
+      for (let y = 0; y <= ROWS; y++) { ctx.moveTo(0, y * ch); ctx.lineTo(canvas.width, y * ch); }
+      ctx.stroke();
+      ctx.fillStyle = "#fff";
+      let alive = 0;
+      for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+        if (grid[y * COLS + x]) { alive++; ctx.fillRect(x * cw + 1, y * ch + 1, cw - 2, ch - 2); }
+      }
+      stat.textContent = `Geração ${gen}, ${alive} ${alive === 1 ? "célula viva" : "células vivas"}`;
+    }
+
+    function next() {
+      const out = new Uint8Array(COLS * ROWS);
+      for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+        let n = 0;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          if (dx || dy) n += grid[((y + dy + ROWS) % ROWS) * COLS + ((x + dx + COLS) % COLS)];
+        }
+        const alive = grid[y * COLS + x];
+        out[y * COLS + x] = (alive && (n === 2 || n === 3)) || (!alive && n === 3) ? 1 : 0;
+      }
+      grid = out; gen++; draw();
+    }
+
+    function loop() { next(); timer = setTimeout(loop, 1000 / speed.value); }
+    function setRunning(on) {
+      running = on; clearTimeout(timer);
+      play.textContent = on ? "Pausar" : "Iniciar";
+      if (on) loop();
+    }
+
+    function load(name) {
+      grid = new Uint8Array(COLS * ROWS); gen = 0;
+      (window.PATTERNS[name] || []).forEach(([r, c]) => { grid[(r + OFFSET) * COLS + c] = 1; });
+      draw();
+    }
+
+    Object.keys(window.PATTERNS).forEach((n) => sel.append(new Option(n, n)));
+    sel.value = "Canhão de gliders (Gosper)";
+    sel.addEventListener("change", () => { setRunning(false); load(sel.value); });
+
+    play.addEventListener("click", () => setRunning(!running));
+    $("step").addEventListener("click", () => { setRunning(false); next(); });
+    $("clear").addEventListener("click", () => { setRunning(false); grid = new Uint8Array(COLS * ROWS); gen = 0; draw(); });
+    $("random").addEventListener("click", () => {
+      setRunning(false); gen = 0;
+      for (let i = 0; i < grid.length; i++) grid[i] = Math.random() < 0.22 ? 1 : 0;
+      draw();
+    });
+
+    // desenhar com mouse/toque
+    let painting = false, paintValue = 1;
+    function cellAt(e) {
+      const r = canvas.getBoundingClientRect();
+      const x = Math.floor((e.clientX - r.left) / r.width * COLS);
+      const y = Math.floor((e.clientY - r.top) / r.height * ROWS);
+      return x >= 0 && x < COLS && y >= 0 && y < ROWS ? y * COLS + x : -1;
+    }
+    canvas.addEventListener("pointerdown", (e) => {
+      const i = cellAt(e); if (i < 0) return;
+      painting = true; paintValue = grid[i] ? 0 : 1; grid[i] = paintValue; draw();
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      if (!painting) return; const i = cellAt(e);
+      if (i >= 0 && grid[i] !== paintValue) { grid[i] = paintValue; draw(); }
+    });
+    canvas.addEventListener("pointerup", () => { painting = false; });
+
+    load(sel.value);
+  })();
+  </script>
+</body>
+</html>
