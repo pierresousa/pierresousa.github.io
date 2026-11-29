@@ -5,7 +5,8 @@ Meu site pessoal: https://pierresousa.github.io
 HTML, CSS e JavaScript puros, sem build. O GitHub Pages serve os arquivos como estão, de graça.
 
 ```
-index.html            página principal (sobre, trajetória, formação, projetos, contato)
+index.html            página principal em português
+en/index.html         mesma página em inglês
 assets/css/site.css   estilos e paleta (azul, branco e preto)
 assets/js/site.js     monta a lista de projetos
 assets/img/           foto e favicon
@@ -15,9 +16,17 @@ _modelo/              esqueleto para começar um projeto novo
 404.html              página de "não encontrado"
 ```
 
+## Idiomas (português e inglês)
+
+O site tem duas versões: `/` em português e `/en/` em inglês, com o seletor PT/EN no topo.
+
+- Na primeira visita, quem tem o navegador em outro idioma vai direto para `/en/`. Depois disso vale a última escolha no seletor.
+- Qualquer mudança de texto precisa ser feita nos dois arquivos: `index.html` e `en/index.html`.
+- Na lista de projetos, `name_en`, `summary_en` e `tags_en` são os textos em inglês. Se faltarem, aparece o texto em português.
+
 ## Editar a trajetória
 
-Abra `index.html` e procure `class="timeline"`. Cada emprego é um `<li class="step">`; copie um, edite e deixe o mais recente em cima.
+Abra `index.html` (e `en/index.html`) e procure `class="timeline"`. Cada emprego é um `<li class="step">`; copie um, edite e deixe o mais recente em cima.
 
 ## Adicionar um projeto à lista
 
@@ -27,7 +36,9 @@ Acrescente um item em `data/projects.json`:
 {
   "name": "Nome do projeto",
   "year": 2026,
+  "name_en": "Project name",
   "summary": "Uma ou duas frases dizendo o que ele faz.",
+  "summary_en": "One or two sentences on what it does.",
   "tags": ["Python", "FastAPI"],
   "app": "https://endereco-onde-roda.com/",
   "repo": "https://github.com/pierresousa/nome-do-repo"

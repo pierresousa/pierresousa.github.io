@@ -10,6 +10,14 @@
   <meta property="og:image" content="https://pierresousa.github.io/assets/img/pierre.jpg">
   <meta name="theme-color" content="#0a3a9e">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="alternate" hreflang="pt-BR" href="https://pierresousa.github.io/">
+  <link rel="alternate" hreflang="en" href="https://pierresousa.github.io/en/">
+  <script>
+    // Primeira visita com navegador em outro idioma: abre a versão em inglês.
+    try {
+      if (!localStorage.getItem("lang") && !(navigator.languages || [navigator.language]).some(function (l) { return /^pt/i.test(l); })) location.replace("/en/");
+    } catch (e) {}
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
@@ -25,6 +33,7 @@
         <li><a href="#trajetoria">Trajetória</a></li>
         <li><a href="#projetos">Projetos</a></li>
         <li><a href="#contato">Contato</a></li>
+        <li class="lang"><span aria-current="true" lang="pt-BR">PT</span><a href="/en/" hreflang="en" lang="en" data-lang="en" aria-label="English version">EN</a></li>
       </ul>
     </nav>
 

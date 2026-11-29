@@ -210,3 +210,10 @@ h3 { font-size: 1.15rem; font-weight: 700; font-stretch: 112%; line-height: 1.25
 }
 .step .period { font-size: .9rem; color: var(--muted); margin: 0 0 .6rem; }
 .step h3 + .org { margin-bottom: .1rem; }
+
+/* Seletor de idioma */
+.nav .lang { display: flex; border: 1.5px solid rgba(255,255,255,.7); border-radius: 999px; overflow: hidden; font-size: .85rem; font-weight: 700; }
+.nav .lang > * { padding: .2rem .65rem; opacity: 1; }
+.nav .lang span[aria-current] { background: var(--paper); color: var(--royal); }
+.nav .lang a:hover { background: rgba(255,255,255,.15); text-decoration: none; }
+.nav ul { align-items: center; }

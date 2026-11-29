@@ -19,6 +19,10 @@
     .bar .in { max-width:72rem; margin:0 auto; padding:1rem clamp(1.25rem,4vw,3rem); display:flex; justify-content:space-between; gap:1rem; }
     .bar a { color:var(--paper); text-decoration:none; font-weight:800; font-stretch:125%; }
     .bar a:hover { text-decoration:underline; }
+    .bar .right { display:flex; gap:1.25rem; align-items:center; }
+    .bar .lang { display:flex; border:1.5px solid rgba(255,255,255,.7); border-radius:999px; overflow:hidden; }
+    .bar .lang button { border:0; border-radius:0; background:transparent; color:#fff; font-weight:700; font-size:.85rem; padding:.2rem .65rem; min-width:0; }
+    .bar .lang button[aria-pressed="true"] { background:#fff; color:var(--royal); }
     main { max-width:72rem; margin:0 auto; padding:clamp(2rem,5vw,3.5rem) clamp(1.25rem,4vw,3rem); }
     h1 { font-stretch:125%; font-weight:900; font-size:clamp(2.2rem,6vw,4rem); line-height:1; margin:0 0 1rem; letter-spacing:-.02em; }
     .lede { max-width:42rem; margin:0 0 2rem; color:var(--muted); font-size:1.1rem; }
@@ -38,31 +42,34 @@
 </head>
 <body>
   <header class="bar"><div class="in">
-    <a href="/">Pierre Victor</a>
-    <a href="https://github.com/pierresousa/GameOfLife">Código</a>
+    <a href="/" id="home">Pierre Victor</a>
+    <span class="right">
+      <a href="https://github.com/pierresousa/GameOfLife" data-t="code">Código</a>
+      <span class="lang"><button type="button" data-set="pt">PT</button><button type="button" data-set="en">EN</button></span>
+    </span>
   </div></header>
 
   <main>
-    <h1>Jogo da Vida de Conway</h1>
-    <p class="lede">O autômato celular que John Conway criou em 1970. Escrevi a primeira versão em C++ para terminal em 2019; esta roda no navegador com os mesmos padrões daquele repositório. Escolha um padrão, aperte Iniciar ou desenhe suas próprias células.</p>
+    <h1 data-t="title">Jogo da Vida de Conway</h1>
+    <p class="lede" data-t="lede">O autômato celular que John Conway criou em 1970. Escrevi a primeira versão em C++ para terminal em 2019; esta roda no navegador com os mesmos padrões daquele repositório. Escolha um padrão, aperte Iniciar ou desenhe suas próprias células.</p>
 
     <div class="controls">
       <button class="primary" id="play" type="button">Iniciar</button>
-      <button id="step" type="button">Avançar 1 geração</button>
-      <button id="random" type="button">Aleatório</button>
-      <button id="clear" type="button">Limpar</button>
-      <label>Padrão <select id="pattern"></select></label>
-      <label>Velocidade <input id="speed" type="range" min="1" max="30" value="10"></label>
+      <button id="step" type="button" data-t="step">Avançar 1 geração</button>
+      <button id="random" type="button" data-t="random">Aleatório</button>
+      <button id="clear" type="button" data-t="clear">Limpar</button>
+      <label><span data-t="pattern">Padrão</span> <select id="pattern"></select></label>
+      <label><span data-t="speed">Velocidade</span> <input id="speed" type="range" min="1" max="30" value="10"></label>
       <span class="stat" id="stat" aria-live="polite">Geração 0</span>
     </div>
 
     <canvas id="board" width="960" height="528" aria-label="Tabuleiro do Jogo da Vida. Clique ou arraste para ligar e desligar células."></canvas>
-    <p class="hint">Clique ou arraste no tabuleiro para ligar e desligar células. As bordas se conectam: o que sai de um lado volta pelo outro.</p>
+    <p class="hint" data-t="hint">Clique ou arraste no tabuleiro para ligar e desligar células. As bordas se conectam: o que sai de um lado volta pelo outro.</p>
 
     <section class="rules">
       <div>
-        <h2>As regras</h2>
-        <ul>
+        <h2 data-t="rulesT">As regras</h2>
+        <ul data-t="rules" data-html>
           <li>Célula viva com menos de dois vizinhos vivos morre de solidão.</li>
           <li>Célula viva com mais de três vizinhos vivos morre de superpopulação.</li>
           <li>Célula morta com exatamente três vizinhos vivos nasce.</li>
@@ -70,8 +77,8 @@
         </ul>
       </div>
       <div>
-        <h2>Uma geração por vez</h2>
-        <p>Todos os nascimentos e mortes acontecem ao mesmo tempo. O programa calcula a próxima geração inteira numa grade nova e só então troca uma pela outra, igual à versão em C++.</p>
+        <h2 data-t="genT">Uma geração por vez</h2>
+        <p data-t="gen">Todos os nascimentos e mortes acontecem ao mesmo tempo. O programa calcula a próxima geração inteira numa grade nova e só então troca uma pela outra, igual à versão em C++.</p>
       </div>
     </section>
   </main>
@@ -101,7 +108,7 @@
       for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
         if (grid[y * COLS + x]) { alive++; ctx.fillRect(x * cw + 1, y * ch + 1, cw - 2, ch - 2); }
       }
-      stat.textContent = `Geração ${gen}, ${alive} ${alive === 1 ? "célula viva" : "células vivas"}`;
+      stat.textContent = TXT[L].stat(gen, alive);
     }
 
     function next() {
@@ -120,7 +127,7 @@
     function loop() { next(); timer = setTimeout(loop, 1000 / speed.value); }
     function setRunning(on) {
       running = on; clearTimeout(timer);
-      play.textContent = on ? "Pausar" : "Iniciar";
+      play.textContent = on ? TXT[L].pause : TXT[L].play;
       if (on) loop();
     }
 
@@ -162,7 +169,68 @@
     });
     canvas.addEventListener("pointerup", () => { painting = false; });
 
+
+    // ---- idioma ----
+    const TXT = {
+      pt: {
+        doc: "Jogo da Vida de Conway, por Pierre Victor",
+        code: "Código", title: "Jogo da Vida de Conway",
+        lede: "O autômato celular que John Conway criou em 1970. Escrevi a primeira versão em C++ para terminal em 2019; esta roda no navegador com os mesmos padrões daquele repositório. Escolha um padrão, aperte Iniciar ou desenhe suas próprias células.",
+        play: "Iniciar", pause: "Pausar", step: "Avançar 1 geração", random: "Aleatório", clear: "Limpar",
+        pattern: "Padrão", speed: "Velocidade",
+        hint: "Clique ou arraste no tabuleiro para ligar e desligar células. As bordas se conectam: o que sai de um lado volta pelo outro.",
+        rulesT: "As regras",
+        rules: "<li>Célula viva com menos de dois vizinhos vivos morre de solidão.</li><li>Célula viva com mais de três vizinhos vivos morre de superpopulação.</li><li>Célula morta com exatamente três vizinhos vivos nasce.</li><li>Célula viva com dois ou três vizinhos continua viva.</li>",
+        genT: "Uma geração por vez",
+        gen: "Todos os nascimentos e mortes acontecem ao mesmo tempo. O programa calcula a próxima geração inteira numa grade nova e só então troca uma pela outra, igual à versão em C++.",
+        canvas: "Tabuleiro do Jogo da Vida. Clique ou arraste para ligar e desligar células.",
+        stat: (g, a) => `Geração ${g}, ${a} ${a === 1 ? "célula viva" : "células vivas"}`,
+        names: {},
+      },
+      en: {
+        doc: "Conway's Game of Life, by Pierre Victor",
+        code: "Code", title: "Conway's Game of Life",
+        lede: "The cellular automaton John Conway created in 1970. I wrote the first version in C++ for the terminal in 2019; this one runs in the browser with the same patterns from that repository. Pick a pattern, press Start or draw your own cells.",
+        play: "Start", pause: "Pause", step: "Step 1 generation", random: "Random", clear: "Clear",
+        pattern: "Pattern", speed: "Speed",
+        hint: "Click or drag on the board to turn cells on and off. The edges wrap around: whatever leaves one side comes back on the other.",
+        rulesT: "The rules",
+        rules: "<li>A live cell with fewer than two live neighbors dies of loneliness.</li><li>A live cell with more than three live neighbors dies of overcrowding.</li><li>A dead cell with exactly three live neighbors comes to life.</li><li>A live cell with two or three neighbors stays alive.</li>",
+        genT: "One generation at a time",
+        gen: "All births and deaths happen at the same moment. The program computes the whole next generation on a new grid and only then swaps them, just like the C++ version.",
+        canvas: "Game of Life board. Click or drag to turn cells on and off.",
+        stat: (g, a) => `Generation ${g}, ${a} ${a === 1 ? "live cell" : "live cells"}`,
+        names: {
+          "Canhão de gliders (Gosper)": "Gosper glider gun", "Nave leve": "Lightweight spaceship",
+          "Linha de 10 células": "10-cell row", "Sapo (toad)": "Toad",
+        },
+      },
+    };
+    let L = "pt";
+    try {
+      const q = new URLSearchParams(location.search).get("lang");
+      L = q === "en" || q === "pt" ? q : (localStorage.getItem("lang") || ((navigator.language || "").startsWith("pt") ? "pt" : "en"));
+    } catch (e) {}
+    function applyLang(lang) {
+      L = lang === "en" ? "en" : "pt";
+      const t = TXT[L];
+      document.documentElement.lang = L === "en" ? "en" : "pt-BR";
+      document.title = t.doc;
+      document.querySelectorAll("[data-t]").forEach((n) => {
+        if (n.hasAttribute("data-html")) n.innerHTML = t[n.dataset.t]; else n.textContent = t[n.dataset.t];
+      });
+      document.getElementById("home").href = L === "en" ? "/en/" : "/";
+      canvas.setAttribute("aria-label", t.canvas);
+      play.textContent = running ? t.pause : t.play;
+      [...sel.options].forEach((o) => { o.textContent = (L === "en" && t.names[o.value]) || o.value; });
+      document.querySelectorAll("[data-set]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.set === L ? "true" : "false"));
+      try { localStorage.setItem("lang", L); } catch (e) {}
+      draw();
+    }
+    document.querySelectorAll("[data-set]").forEach((b) => b.addEventListener("click", () => applyLang(b.dataset.set)));
+
     load(sel.value);
+    applyLang(L);
   })();
   </script>
 </body>

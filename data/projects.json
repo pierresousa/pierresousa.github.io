@@ -1,73 +1,158 @@
 [
   {
     "name": "Porquinho",
+    "name_en": "Porquinho",
     "year": 2026,
     "summary": "Gestão financeira pessoal, familiar e de investimentos: importa extratos do Nubank e Itaú, aprende suas categorias, projeta os próximos meses, divide contas no estilo Splitwise e acompanha ações, FIIs e cripto.",
-    "tags": ["Next.js", "FastAPI", "PostgreSQL", "TypeScript"],
+    "summary_en": "Personal, family and investment finance: imports Nubank and Itaú statements, learns your categories, projects the coming months, splits bills Splitwise-style and tracks stocks, REITs and crypto.",
+    "tags": [
+      "Next.js",
+      "FastAPI",
+      "PostgreSQL",
+      "TypeScript"
+    ],
     "app": "https://porquinho-green.vercel.app/",
     "repo": "https://github.com/pierresousa/porquinho"
   },
   {
     "name": "Engenharia de Sistemas aplicada ao ensino de robótica",
+    "name_en": "Systems Engineering applied to robotics education",
     "year": 2024,
     "summary": "Trabalho de conclusão de curso: um curso de robótica para alunos de escolas públicas da Grande BH, desenhado com modelagem SysML, requisitos, verificação e validação.",
-    "tags": ["Engenharia de Sistemas", "SysML", "Educação"],
+    "summary_en": "Undergraduate thesis: a robotics course for public school students in the Belo Horizonte area, designed with SysML modeling, requirements, verification and validation.",
+    "tags": [
+      "Engenharia de Sistemas",
+      "SysML",
+      "Educação"
+    ],
+    "tags_en": [
+      "Systems Engineering",
+      "SysML",
+      "Education"
+    ],
     "repo": "https://github.com/pierresousa/curso-robotica"
   },
   {
     "name": "LikeMovie",
+    "name_en": "LikeMovie",
     "year": 2024,
     "summary": "App Android que lista os filmes populares da API The Movie Database, com paginação e favoritos salvos no aparelho.",
-    "tags": ["Android", "Kotlin", "Retrofit"],
+    "summary_en": "Android app listing popular movies from The Movie Database API, with pagination and favorites saved on the device.",
+    "tags": [
+      "Android",
+      "Kotlin",
+      "Retrofit"
+    ],
     "repo": "https://github.com/pierresousa/LikeMovie"
   },
   {
-    "name": "OBR 2023 — modalidade prática",
+    "name": "OBR 2023, modalidade prática",
+    "name_en": "OBR 2023, practical track",
     "year": 2023,
     "summary": "Algoritmo para um robô autônomo cumprir as tarefas do manual da Olimpíada Brasileira de Robótica de 2023.",
-    "tags": ["Robótica", "LEGO Spike"],
+    "summary_en": "Algorithm for an autonomous robot to complete the tasks in the 2023 Brazilian Robotics Olympiad rulebook.",
+    "tags": [
+      "Robótica",
+      "LEGO Spike"
+    ],
+    "tags_en": [
+      "Robotics",
+      "LEGO Spike"
+    ],
     "repo": "https://github.com/pierresousa/olimpiada-brasileira-de-robotica-2023"
   },
   {
     "name": "Industry 5.0",
+    "name_en": "Industry 5.0",
     "year": 2022,
     "summary": "Servidor que coordena conexões simultâneas entre equipamentos industriais e permite que um consulte o outro, com protocolo próprio sobre sockets.",
-    "tags": ["C", "Sockets", "Redes"],
+    "summary_en": "Server that coordinates simultaneous connections between industrial devices and lets them query each other, over a custom socket protocol.",
+    "tags": [
+      "C",
+      "Sockets",
+      "Redes"
+    ],
+    "tags_en": [
+      "C",
+      "Sockets",
+      "Networking"
+    ],
     "repo": "https://github.com/pierresousa/industry_five_dot_zero"
   },
   {
     "name": "Sistema supervisório via socket",
+    "name_en": "Socket-based supervisory system",
     "year": 2022,
     "summary": "Protocolo cliente-servidor para monitorar sensores nos equipamentos de uma indústria.",
-    "tags": ["C", "Sockets", "Redes"],
+    "summary_en": "Client-server protocol for monitoring sensors on a factory's equipment.",
+    "tags": [
+      "C",
+      "Sockets",
+      "Redes"
+    ],
+    "tags_en": [
+      "C",
+      "Sockets",
+      "Networking"
+    ],
     "repo": "https://github.com/pierresousa/supervisory-system-socket"
   },
   {
     "name": "Sistemas nebulosos",
+    "name_en": "Fuzzy systems",
     "year": 2022,
     "summary": "Trabalhos da disciplina de Sistemas Nebulosos (lógica fuzzy) da UFMG.",
-    "tags": ["Lógica fuzzy", "UFMG"],
+    "summary_en": "Coursework for the Fuzzy Systems class at UFMG.",
+    "tags": [
+      "Lógica fuzzy",
+      "UFMG"
+    ],
+    "tags_en": [
+      "Fuzzy logic",
+      "UFMG"
+    ],
     "repo": "https://github.com/pierresousa/sistemas-nebulosos"
   },
   {
-    "name": "Transparência de projetos — UFMG Informática Jr",
+    "name": "Transparência de projetos, UFMG Informática Jr",
+    "name_en": "Project transparency, UFMG Informática Jr",
     "year": 2020,
     "summary": "Sistema em Flask para a diretoria de projetos publicar a situação de cada projeto e o que foi feito.",
-    "tags": ["Python", "Flask"],
+    "summary_en": "Flask system for the projects office to publish the status of each project and what was done.",
+    "tags": [
+      "Python",
+      "Flask"
+    ],
     "repo": "https://github.com/pierresousa/transparenciaprojetosijr"
   },
   {
     "name": "Treinamento de Flask",
+    "name_en": "Flask training",
     "year": 2020,
     "summary": "Material e exercícios do treinamento que levou o Flask para toda a UFMG Informática Jr.",
-    "tags": ["Python", "Flask", "Ensino"],
+    "summary_en": "Material and exercises from the training that brought Flask to all of UFMG Informática Jr.",
+    "tags": [
+      "Python",
+      "Flask",
+      "Ensino"
+    ],
+    "tags_en": [
+      "Python",
+      "Flask",
+      "Teaching"
+    ],
     "repo": "https://github.com/pierresousa/HandsOn-Flask"
   },
   {
     "name": "Jogo da Vida de Conway",
+    "name_en": "Conway's Game of Life",
     "year": 2019,
     "summary": "O autômato celular de Conway. A versão original era em C++ para terminal; aqui ele roda direto no navegador, com os mesmos padrões.",
-    "tags": ["JavaScript", "C++"],
+    "summary_en": "Conway's cellular automaton. The original version was C++ for the terminal; here it runs right in the browser, with the same patterns.",
+    "tags": [
+      "JavaScript",
+      "C++"
+    ],
     "app": "/game-of-life/",
     "repo": "https://github.com/pierresousa/GameOfLife"
   }
